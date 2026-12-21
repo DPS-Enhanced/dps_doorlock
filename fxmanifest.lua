@@ -5,16 +5,23 @@ lua54 'yes'
 game 'gta5'
 
 --[[ Resource Information ]] --
-name 'ox_doorlock'
+name 'dps_doorlock'
+-- The ox_doorlock release this build is made from. The DPS build's own number is the line under it.
 version      '1.23.0'
+dps_version '1.0.0'
 license 'GPL-3.0-or-later'
-author 'Overextended'
-repository 'https://github.com/overextended/ox_doorlock'
+author 'DPS Enhanced, built on ox_doorlock by Overextended'
+repository 'https://github.com/DPS-Enhanced/dps_doorlock'
+description 'The DPS door lock, for FiveM for GTAV Enhanced. Built on ox_doorlock by Overextended.'
+
+-- Every other resource asks for this one by the name ox_doorlock.
+provide 'ox_doorlock'
 
 --[[ Manifest ]] --
 shared_scripts {
     '@ox_lib/init.lua',
     'config.lua',
+    'shared/answers.lua',
 }
 
 client_scripts {

@@ -19,8 +19,8 @@ local function getDoorFromEntity(data)
 	return door
 end
 
-exports('getClosestDoorId', function() return ClosestDoor?.id end)
-exports('getDoorIdFromEntity', function(entityId) return getDoorFromEntity(entityId)?.id end) -- same as Entity(entityId).state.doorId
+Offer('getClosestDoorId', function() return ClosestDoor?.id end)
+Offer('getDoorIdFromEntity', function(entityId) return getDoorFromEntity(entityId)?.id end) -- same as Entity(entityId).state.doorId
 
 local function entityIsNotDoor(data)
 	local entity = type(data) == 'number' and data or data.entity
@@ -70,7 +70,7 @@ local function pickLock(entity)
 	PickingLock = false
 end
 
-exports('pickClosestDoor', function()
+Offer('pickClosestDoor', function()
 	if not ClosestDoor then return end
 
 	pickLock(ClosestDoor.entity)
