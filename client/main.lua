@@ -34,6 +34,48 @@ end
 local nearbyDoors = {}
 local Entity = Entity
 
+-- DPS: the name of the texture this resource makes for its door marker.
+MARKER_DICT = 'dps_doorlock'
+
+---DPS: this player's character and the jobs and gangs they hold, from qbx_core. Nil without it.
+---@return { citizenid: string, groups: table<string, number> }?
+local function whoAmI()
+    if GetResourceState('qbx_core') ~= 'started' then return end
+
+    local ok, data = pcall(function() return exports.qbx_core:GetPlayerData() end)
+    if not ok or type(data) ~= 'table' or not data.citizenid then return end
+
+    local groups = {}
+
+    for name, grade in pairs(data.jobs or {}) do groups[name] = tonumber(grade) or 0 end
+    for name, grade in pairs(data.gangs or {}) do groups[name] = tonumber(grade) or 0 end
+
+    if data.job?.name then groups[data.job.name] = data.job.grade?.level or 0 end
+    if data.gang?.name then groups[data.gang.name] = data.gang.grade?.level or 0 end
+
+    return { citizenid = data.citizenid, groups = groups }
+end
+
+---DPS: whether a door names this player's character, or a job or gang they hold at the grade
+---the door asks for. It only changes how the marker is drawn. The server still decides.
+---@param door table
+---@param me? { citizenid: string, groups: table<string, number> }
+---@return boolean
+local function listsPlayer(door, me)
+    if not me then return false end
+
+    if door.characters and table.contains(door.characters, me.citizenid) then return true end
+
+    if type(door.groups) == 'table' then
+        for name, grade in pairs(door.groups) do
+            local held = me.groups[name]
+            if held and held >= (tonumber(grade) or 0) then return true end
+        end
+    end
+
+    return false
+end
+
 lib.callback('ox_doorlock:getDoors', false, function(data)
     doors = data
 
@@ -110,6 +152,15 @@ lib.callback('ox_doorlock:getDoors', false, function(data)
             end
         end
 
+        -- DPS: a nearby door that lists this player's character or job is drawn more solid.
+        if #nearbyDoors > 0 then
+            local me = whoAmI()
+
+            for i = 1, #nearbyDoors do
+                nearbyDoors[i].mine = listsPlayer(nearbyDoors[i], me)
+            end
+        end
+
         Wait(500)
     end
 end)
@@ -143,6 +194,16 @@ RegisterNetEvent('ox_doorlock:setState', function(id, state, source, data)
                 description = locale('locked_door')
             })
         end
+    end
+
+    -- DPS: the player who used the door reaches for it.
+    if Config.HandAnimation and source == cache.serverId and not cache.vehicle and not PickingLock then
+        CreateThread(function()
+            local dict = lib.requestAnimDict('anim@heists@keycard@')
+            TaskPlayAnim(cache.ped, dict, 'exit', 8.0, 4.0, 700, 48, 0.0, false, false, false)
+            Wait(700)
+            RemoveAnimDict(dict)
+        end)
     end
 
     local door = data or doors[id]
@@ -291,17 +352,32 @@ CreateThread(function()
     local drawSprite = Config.DrawSprite
 
     if drawSprite then
-        local sprite1 = drawSprite[0]?[1]
-        local sprite2 = drawSprite[1]?[1]
+        -- DPS: the door marker is this resource's own two pictures, made into a texture here.
+        -- If that cannot be done, the game's own lock pictures are drawn instead.
+        if drawSprite[1]?[1] == MARKER_DICT then
+            local txd = CreateRuntimeTxd(MARKER_DICT)
+            local unlocked = txd and CreateRuntimeTextureFromImage(txd, 'door_unlocked', 'textures/door_unlocked.png')
+            local locked = txd and CreateRuntimeTextureFromImage(txd, 'door_locked', 'textures/door_locked.png')
+            local made = unlocked and unlocked ~= 0 and locked and locked ~= 0
 
-        if sprite1 then
+            print(('[dps_doorlock] door marker: %s'):format(made and 'own pictures' or 'own pictures could not be made, the game\'s lock pictures are used'))
+
+            if not made then drawSprite = Config.DrawSpriteFallback end
+        end
+
+        local sprite1 = drawSprite and drawSprite[0]?[1]
+        local sprite2 = drawSprite and drawSprite[1]?[1]
+
+        if sprite1 and sprite1 ~= MARKER_DICT then
             RequestStreamedTextureDict(sprite1, true)
         end
 
-        if sprite2 then
+        if sprite2 and sprite2 ~= MARKER_DICT then
             RequestStreamedTextureDict(sprite2, true)
         end
     end
+
+    local litAlpha = Config.MarkerLitAlpha
 
     local SetDrawOrigin = SetDrawOrigin
     local ClearDrawOrigin = ClearDrawOrigin
@@ -326,7 +402,7 @@ CreateThread(function()
                         if sprite then
                             SetDrawOrigin(door.coords.x, door.coords.y, door.coords.z)
                             DrawSprite(sprite[1], sprite[2], sprite[3], sprite[4], sprite[5], sprite[6] * ratio,
-                                sprite[7], sprite[8], sprite[9], sprite[10], sprite[11])
+                                sprite[7], sprite[8], sprite[9], sprite[10], door.mine and litAlpha or sprite[11])
                             ClearDrawOrigin()
                         end
                     end

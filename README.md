@@ -30,7 +30,25 @@ resources, put `dps_doorlock` in, and write `ensure dps_doorlock` where `ensure 
 - A sound plays when a door locks or unlocks.
 - Doors are kept in the database, so they are still there after a restart.
 
-In game a player walks up to a door, sees a small lock picture on it, and presses **E**.
+In game a player walks up to a door, sees a small lock on it, and presses **E**.
+
+## What you see at a door
+
+- **The marker.** A small cream lock on the door: closed when locked, with the arch lifted when
+  unlocked. It is drawn more solid on a door that lists your character or your job.
+- **A hand on the door.** On foot, the player who locks or unlocks a door reaches for it.
+- **A reason.** A door that refuses you says why, in one notice:
+
+| The notice | When |
+|---|---|
+| Wrong code | The door has a passcode and the code typed was not it |
+| You do not have the job for this door | The door asks for a job |
+| You do not have the item this door needs | The door asks for an item |
+| You need the job or the item for this door | The door takes either |
+| You need the item and the code for this door | The door asks for an item and a passcode |
+| This door is private | The door lists characters, and you are not one |
+| Nobody has been given this door | The door asks for nothing, and no script lets you in |
+| You cannot pick this lock | Lockpicking was refused |
 
 ## Who may open a door
 
@@ -74,7 +92,7 @@ allow picking.
 
 ## What is changed, and what is not
 
-This is step 1 of the DPS door lock. Nothing looks different in game yet.
+The base (DPS 1.0.0):
 
 - **`fxmanifest.lua`**: the name, `provide 'ox_doorlock'`, and the DPS build's own number,
   `dps_version`. The manifest's `version` stays at 1.23.0, the ox_doorlock release it is
@@ -92,6 +110,16 @@ This is step 1 of the DPS door lock. Nothing looks different in game yet.
 - **`server/convert.lua`**: reads its files from this resource by its real name.
 - **`web/build/index.html`** and **`web/build/dps/`**: the door editor carries the DPS look,
   through one extra style sheet and its fonts.
+
+The look and feel (DPS 1.1.0):
+
+- **`textures/`** (new): the two marker pictures.
+- **`config.lua`**: `Config.DrawSprite` names those pictures, in cream. Three settings added:
+  `Config.MarkerLitAlpha`, `Config.DrawSpriteFallback`, `Config.HandAnimation`.
+- **`client/main.lua`**: makes the marker texture at start, draws a listed door more solid,
+  and plays the hand movement.
+- **`server/main.lua`** and **`locales/en.json`**: the refusal notice gives a reason. Before,
+  it showed the text `cannot_unlock` as it is written here, not a sentence.
 
 Every other file is as Overextended wrote it.
 
@@ -121,7 +149,10 @@ In `config.lua`:
 |---|---|---|
 | `Config.Notify` | `false` | `true` shows a notice to the player who locked or unlocked a door |
 | `Config.DrawTextUI` | `false` | `true` shows a text prompt at a door |
-| `Config.DrawSprite` | lock pictures | The small picture drawn on a door: `[0]` unlocked, `[1]` locked |
+| `Config.DrawSprite` | the DPS marker, cream | The small picture drawn on a door: `[0]` unlocked, `[1]` locked. The last number is how solid it is, 0 to 255 |
+| `Config.MarkerLitAlpha` | `235` | How solid the marker is on a door that lists your character or job |
+| `Config.DrawSpriteFallback` | the game's lock pictures | Drawn if the DPS marker pictures cannot be made |
+| `Config.HandAnimation` | `true` | `false` turns off the hand movement |
 | `Config.CommandPrincipal` | `'group.admin'` | Who may use `/doorlock` |
 | `Config.PlayerAceAuthorised` | `false` | `true` lets anyone with `command.doorlock` use every door |
 | `Config.LockDifficulty` | `{ 'easy', 'easy', 'medium' }` | The skill check for lockpicking |
@@ -195,9 +226,7 @@ added to the database. A fork of nui_doorlock, such as the qb one, may not conve
 
 ## What is planned
 
-- A DPS door marker in place of the stock lock picture.
-- A message that says why a door refuses you, a keypad for passcode doors, and a hand movement
-  when locking.
+- A keypad for passcode doors. Today the code is typed in a box.
 - One door maker, in Studio, with door sets that can be saved and loaded. The stock editor goes.
 - Knocking, a doorbell, a door camera, doors on the phone, and keys that can be handed over.
 - Opening hours, lockdown, break-ins that leave a door broken, and alarm doors.
@@ -207,11 +236,19 @@ added to the database. A fork of nui_doorlock, such as the qb one, may not conve
 
 - The door editor is the stock ox_doorlock page with a DPS style sheet over it. It is not yet
   rebuilt in the DPS look.
-- A door that refuses you shows one short error notice. It does not say why.
+- The marker, the hand movement and the reasons have not been seen in game yet.
+- The more solid marker reads your jobs from `qbx_core`. With another framework every marker is
+  drawn the same.
+- The marker shows that a door lists you. It does not know about a passcode, an item, or a
+  script's own rule, so a door can open for you and still be drawn the quiet way.
+- The reasons are written in English only. Other languages show the English line.
 - The Roboto font files in `web/build/dps/` come without their licence file.
 
 ## Recent changes
 
+- **20 December 2026, 1.1.0.** The look and feel: a cream door marker in place of the game's
+  lock picture, drawn more solid on a door that lists you; a hand movement when you lock or
+  unlock; and a notice that says why a door refused you.
 - **20 December 2026, 1.0.0.** First DPS build, from ox_doorlock 1.23.0. It carries its own
   name and answers to `ox_doorlock`.
 
