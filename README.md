@@ -28,7 +28,49 @@ resources, put `dps_doorlock` in, and write `ensure dps_doorlock` where `ensure 
 - A door can lock itself again after a set time.
 - A door can be lockpicked, if the door allows it.
 - A sound plays when a door locks or unlocks.
-- Doors are kept in the database.
+- Doors are kept in the database, so they are still there after a restart.
+
+In game a player walks up to a door, sees a small lock picture on it, and presses **E**.
+
+## Who may open a door
+
+The server decides, each time a door is used, in this order.
+
+1. **A permission.** A player with `doorlock.<door name>` may use that door. With
+   `Config.PlayerAceAuthorised` on, a player with `command.doorlock` may use every door.
+2. **A character.** The door lists the characters that may use it, such as a home's owner.
+3. **A job and grade.** The door lists jobs, each with the lowest grade that may use it.
+4. **An item.** The door lists items. Holding one of them is enough.
+5. **A passcode.** If the door has one, the player is asked for it. A door with a job or an
+   item and a passcode asks for both.
+6. **Other scripts.** A script can add its own rule through the `doorAuthorization` hook.
+   `dps_studio` uses it for "Everyone" and "Staff only" doors.
+
+A door with none of these can be used by no one, until a script's rule lets someone in.
+
+Lockpicking is its own path: the player needs one of `Config.LockpickItems`, and the door must
+allow picking.
+
+## What a door can be set to
+
+| Field | What it is |
+|---|---|
+| `name` | The door's name. Permissions and other scripts find the door by it |
+| `state` | `1` locked, `0` unlocked |
+| `groups` | Jobs and the lowest grade for each |
+| `characters` | Characters that may use the door |
+| `items` | Items that open the door |
+| `passcode` | A code the player must type |
+| `autolock` | Seconds until an unlocked door locks itself again |
+| `lockpick` | Whether the lock can be picked |
+| `lockpickDifficulty` | The skill check for this door, in place of `Config.LockDifficulty` |
+| `maxDistance` | How close a player must be |
+| `doorRate` | How fast the door swings or slides |
+| `auto` | A sliding or garage door that moves by itself |
+| `holdOpen` | The door stays open while unlocked |
+| `hideUi` | No lock picture or prompt is shown on this door |
+| `lockSound`, `unlockSound` | The sound for each |
+| `doors` | The two halves of a double door |
 
 ## What is changed, and what is not
 
@@ -133,6 +175,18 @@ TriggerEvent('ox_doorlock:removeByPrefix', 'ps_mloproperty12_')
 ```
 
 The same calls work with `exports.dps_doorlock`.
+
+## If something is wrong
+
+- **A script says ox_doorlock is not started.** `dps_doorlock` must start before that script.
+  Move `ensure dps_doorlock` up in `server.cfg`.
+- **"No such export" for `ox_doorlock`.** A real `ox_doorlock` folder is also in the resources,
+  or `dps_doorlock` did not start. Check the server log for its start line.
+- **Nobody can use a door.** The door has no job, character, item or passcode, and no script's
+  rule lets anyone in. Set one of them.
+- **`/doorlock` does nothing.** The player is not in `Config.CommandPrincipal`.
+- **The log says the data file `oxdoorlock_sounds.dat` does not exist.** ox_doorlock prints
+  this at every start, and did before this build. It does not stop the resource.
 
 ## Old door files
 
