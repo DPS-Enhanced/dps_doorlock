@@ -1,0 +1,143 @@
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("./BarlowCondensed-BoldItalic.woff2") format("woff2");
+  font-weight: 600 900;
+  font-style: italic;
+}
+@font-face {
+  font-family: "Roboto";
+  src: url("./Roboto-Medium.ttf") format("truetype");
+  font-weight: 100 500;
+}
+@font-face {
+  font-family: "Roboto";
+  src: url("./Roboto-Bold.ttf") format("truetype");
+  font-weight: 600 900;
+}
+
+body,
+[class*="mantine-"] {
+  font-family: "Roboto", sans-serif !important;
+}
+
+.mantine-Paper-root,
+.mantine-Modal-modal,
+.mantine-Menu-dropdown,
+.mantine-Popover-dropdown,
+.mantine-Select-dropdown,
+.mantine-Tooltip-tooltip {
+  background-color: rgba(8, 16, 28, 0.94) !important;
+  color: #f2ead9 !important;
+  border: 0 !important;
+  border-radius: 11px !important;
+  box-shadow: inset 0 -2px 0 0 #ff8a3d !important;
+}
+
+.mantine-Text-root,
+.mantine-Modal-title,
+.mantine-Table-root,
+.mantine-Table-root th,
+.mantine-Table-root td,
+.mantine-Tabs-tab,
+.mantine-Menu-item,
+.mantine-Select-item,
+.mantine-Switch-label,
+.mantine-InputWrapper-label {
+  color: #f2ead9 !important;
+}
+.mantine-InputWrapper-description,
+.mantine-Table-root th {
+  color: rgba(242, 234, 217, 0.72) !important;
+}
+.mantine-Table-root th,
+.mantine-Table-root td,
+.mantine-Divider-root,
+.mantine-Tabs-tabsList {
+  border-color: rgba(242, 234, 217, 0.16) !important;
+}
+
+.mantine-Modal-title,
+.mantine-Tabs-tab,
+.mantine-Button-root,
+.mantine-Table-root th {
+  font-family: "Barlow Condensed", sans-serif !important;
+  font-style: italic;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.mantine-Tabs-tab[data-active] {
+  border-color: #ff8a3d !important;
+  color: #ffc24a !important;
+}
+
+.mantine-Button-root {
+  background: rgba(242, 234, 217, 0.1) !important;
+  color: #f2ead9 !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  box-shadow: inset 0 -2px 0 0 #ff8a3d !important;
+}
+.mantine-Button-root:hover {
+  background: #f2ead9 !important;
+  color: #0e1a2b !important;
+}
+
+.mantine-ActionIcon-root {
+  background: transparent !important;
+  color: rgba(242, 234, 217, 0.72) !important;
+  border: 0 !important;
+}
+.mantine-ActionIcon-root:hover {
+  background: #f2ead9 !important;
+  color: #0e1a2b !important;
+}
+
+.mantine-TextInput-input,
+.mantine-NumberInput-input,
+.mantine-Select-input,
+.mantine-Input-input {
+  background-color: rgba(242, 234, 217, 0.08) !important;
+  border: 1px solid rgba(242, 234, 217, 0.16) !important;
+  color: #f2ead9 !important;
+  border-radius: 6px !important;
+}
+.mantine-TextInput-input:focus,
+.mantine-NumberInput-input:focus,
+.mantine-Select-input:focus {
+  border-color: #ff8a3d !important;
+}
+
+.mantine-Menu-item:hover,
+.mantine-Menu-item[data-hovered],
+.mantine-Select-item[data-hovered],
+.mantine-Select-item[data-selected] {
+  background-color: #f2ead9 !important;
+  color: #0e1a2b !important;
+}
+
+.mantine-Switch-track {
+  background-color: rgba(242, 234, 217, 0.16) !important;
+  border-color: transparent !important;
+}
+input:checked + .mantine-Switch-track {
+  background-color: #ff8a3d !important;
+}
+
+.mantine-Pagination-item {
+  background-color: rgba(242, 234, 217, 0.08) !important;
+  color: #f2ead9 !important;
+  border: 0 !important;
+}
+.mantine-Pagination-item[data-active] {
+  background-color: #f2ead9 !important;
+  color: #0e1a2b !important;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(242, 234, 217, 0.16) !important;
+}
