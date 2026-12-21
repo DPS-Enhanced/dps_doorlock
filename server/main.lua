@@ -309,6 +309,33 @@ MySQL.ready(function()
     TriggerEvent('ox_doorlock:loaded')
 end)
 
+---DPS: why a door refused a player, as the name of a line in the locale files. It reads what
+---the door asks for and takes nothing from the player.
+---@param playerId number
+---@param door table
+---@param lockpick? boolean
+---@return string
+local function refusalReason(playerId, door, lockpick)
+    if lockpick then return 'refused_lockpick' end
+
+    local groups, items = door.groups, door.items
+
+    if door.passcode then
+        local player = GetPlayer(playerId)
+        local inGroup = groups and player and IsPlayerInGroup(player, groups)
+
+        if inGroup or not (groups or items) then return 'refused_passcode' end
+        if items and not groups then return 'refused_item_code' end
+    end
+
+    if groups and items then return 'refused_group_or_item' end
+    if groups then return 'refused_group' end
+    if items then return 'refused_item' end
+    if door.characters then return 'refused_private' end
+
+    return 'refused_unset'
+end
+
 ---@param id number
 ---@param state 0 | 1 | boolean
 ---@param lockpick? boolean
@@ -343,8 +370,9 @@ local function setDoorState(id, state, lockpick)
         end
 
         if source then
+            -- DPS: the notice says why the door refused.
             lib.notify(source,
-                { type = 'error', icon = 'lock', description = state == 0 and 'cannot_unlock' or 'cannot_lock' })
+                { type = 'error', icon = 'lock', description = locale(refusalReason(source, door, lockpick)) })
         end
     end
 

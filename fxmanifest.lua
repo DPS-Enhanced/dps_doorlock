@@ -8,7 +8,7 @@ game 'gta5'
 name 'dps_doorlock'
 -- The ox_doorlock release this build is made from. The DPS build's own number is the line under it.
 version      '1.23.0'
-dps_version '1.0.0'
+dps_version '1.1.0'
 license 'GPL-3.0-or-later'
 author 'DPS Enhanced, built on ox_doorlock by Overextended'
 repository 'https://github.com/DPS-Enhanced/dps_doorlock'
@@ -40,6 +40,7 @@ files {
     'web/build/index.html',
     'web/build/**/*',
     'locales/*.json',
+    'textures/*.png',
     'audio/data/oxdoorlock_sounds.dat54.rel',
     'audio/dlc_oxdoorlock/oxdoorlock.awc',
 }
