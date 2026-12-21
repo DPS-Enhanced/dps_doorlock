@@ -1,133 +1,170 @@
-# Ox Doorlock
+# dps_doorlock
 
-Door management resource, with compatibility for [ox_core](https://github.com/overextended/ox_core), [es_extended](https://github.com/esx-framework/esx_core), [nd_core](https://github.com/ND-Framework/ND_Core), and [qbox](https://github.com/Qbox-project/qbx_core).  
-Successor to nui_doorlock with less scuff and more stuff.
+The DPS door lock, for FiveM for GTAV Enhanced. It is built on
+[ox_doorlock](https://github.com/overextended/ox_doorlock) by Overextended, release 1.23.0.
 
-_The UI needs to be built - use the [latest release](https://github.com/overextended/ox_doorlock/releases/latest/download/ox_doorlock.zip) if you want to drag-n-drop._
+**Status: Starts clean.** It starts on the DPS test server with no errors. It has not been
+played yet under this name.
 
-Refer to [CONTRIBUTING.md](./CONTRIBUTING.md) for contribution guidelines and to see our Contributor License Agreement.\
-Refer to [NOTICE.md](./NOTICE.md) for additional information and legal notices.
+## It answers to the name ox_doorlock
 
-## Dependencies
+Every script asks for this resource by the name `ox_doorlock`:
 
-### [oxmysql](https://github.com/overextended/oxmysql)
+```lua
+exports.ox_doorlock:getDoorFromName('mrpd locker rooms')
+```
 
-Doors are stored in a database for ease-of-use and to allow data to be easily cleared or shared.
+`dps_doorlock` answers to that name. **No script needs a change.** Its events keep their
+`ox_doorlock:` names, and its database table is still called `ox_doorlock`, so every door that
+was saved is still there.
 
-mysql-async is no longer supported.
-  - does not support error-catching (pcall)
-  - people use older versions which do not support parameters as arrays
-  - it isn't maintained and has issues that will never be resolved
+**Do not also run a resource that is really called `ox_doorlock`.** Take that folder out of your
+resources, put `dps_doorlock` in, and write `ensure dps_doorlock` where `ensure ox_doorlock` was.
 
-### [ox_lib](https://github.com/overextended/ox_lib) (v2.3.0 or higher)
+## What it does
 
-Used for some UI elements (i.e. notifications, progress circle, input), and cache.
+- Locks and unlocks doors: single, double, sliding and garage doors.
+- A door can ask for a job and grade, a character, an item, or a passcode.
+- A door can lock itself again after a set time.
+- A door can be lockpicked, if the door allows it.
+- A sound plays when a door locks or unlocks.
+- Doors are kept in the database.
 
-### [ox_target](https://github.com/overextended/ox_target) (preferred) or [qtarget](https://github.com/overextended/qtarget) (deprecated)
+## What is changed, and what is not
 
-(Optional) Used for lockpicking.
+This is step 1 of the DPS door lock. Nothing looks different in game yet.
 
-## Usage
+- **`fxmanifest.lua`**: the name, `provide 'ox_doorlock'`, and the DPS build's own number,
+  `dps_version`. The manifest's `version` stays at 1.23.0, the ox_doorlock release it is
+  made from.
+- **`shared/answers.lua`** (new): each function other scripts call is offered under both names.
+  The manifest's `provide` covers starting a resource and finding its files, but not one
+  resource calling another's function, so this file does that part.
+- **`client/main.lua`, `client/utils.lua`, `server/main.lua`, `server/hooks.lua`**: the lines
+  that offer a function use `Offer` from that file.
+- **`server/main.lua`**: the check that asked GitHub at every start whether a newer ox_doorlock
+  is out is taken out. This build is updated from its own repository.
+- **`server/main.lua`**: one event added, `ox_doorlock:removeByPrefix`. It can only be fired on
+  the server. It removes every door whose name starts with the text given.
+  `dps_housing` uses it when a home in a building is removed.
+- **`server/convert.lua`**: reads its files from this resource by its real name.
+- **`web/build/index.html`** and **`web/build/dps/`**: the door editor carries the DPS look,
+  through one extra style sheet and its fonts.
 
-Use the `/doorlock` command to open the UI and enter the settings for your new door.  
-Once you confirm the settings, activate your targeting resource (typically LALT) to select the entity (or entities) to use.
+Every other file is as Overextended wrote it.
 
-Adding any arguments after the command will open the closest door to you, to easily modify it.
+## Requirements
 
-## Conversion
+- [oxmysql](https://github.com/overextended/oxmysql), release 2.4.0 or newer.
+- [ox_lib](https://github.com/overextended/ox_lib), release 3.30.4 or newer.
+  [dps_lib](https://github.com/DPS-Enhanced/dps_lib) answers to that name.
+- A target script for lockpicking and for picking a door in the editor.
+  [dps_target](https://github.com/DPS-Enhanced/dps_target) answers to `ox_target`.
+- A framework: qbx_core, ox_core, es_extended or ND_Core.
 
-Placing nui_doorlock config files into the `convert` folder will convert the data and insert it into the database.  
-Success is _not_ guaranteed if using a fork on nui_doorlock, like the qb version.
+## Install
 
-## Client API
+1. Put the folder in your resources as `dps_doorlock`.
+2. Write `ensure dps_doorlock` in `server.cfg`, after the database, `ox_lib` and your framework,
+   and before any script that makes doors.
+3. Start the server. The table `ox_doorlock` is made if it is not there.
 
-- Use the closest door. Still performs server-side checks, so may fail.
+There is nothing to build.
+
+## Settings
+
+In `config.lua`:
+
+| Setting | Default here | What it does |
+|---|---|---|
+| `Config.Notify` | `false` | `true` shows a notice to the player who locked or unlocked a door |
+| `Config.DrawTextUI` | `false` | `true` shows a text prompt at a door |
+| `Config.DrawSprite` | lock pictures | The small picture drawn on a door: `[0]` unlocked, `[1]` locked |
+| `Config.CommandPrincipal` | `'group.admin'` | Who may use `/doorlock` |
+| `Config.PlayerAceAuthorised` | `false` | `true` lets anyone with `command.doorlock` use every door |
+| `Config.LockDifficulty` | `{ 'easy', 'easy', 'medium' }` | The skill check for lockpicking |
+| `Config.CanPickUnlockedDoors` | `false` | `true` lets an unlocked door be picked |
+| `Config.LockpickItems` | `{ 'lockpick' }` | The items that can pick a lock |
+| `Config.NativeAudio` | `true` | `true` plays door sounds through the game, `false` through the page |
+
+A player with the permission `doorlock.<door name>` may use that door.
+
+## Commands
+
+| Command | Who | What it does |
+|---|---|---|
+| `/doorlock` | `Config.CommandPrincipal` | Opens the door editor |
+| `/doorlock closest` | `Config.CommandPrincipal` | Opens the editor on the nearest door |
+
+On the DPS server doors are made in `dps_studio`, which uses this resource as the lock.
+
+## For other scripts
+
+In a player's game:
 
 ```lua
 exports.ox_doorlock:useClosestDoor()
-```
-
-- Pick the lock of the closest door. Still performs server-side checks, so may fail.
-
-```lua
 exports.ox_doorlock:pickClosestDoor()
+exports.ox_doorlock:getClosestDoor()
+exports.ox_doorlock:getClosestDoorId()
+exports.ox_doorlock:getDoorIdFromEntity(entity)
 ```
 
-## Server API
-
-- Get data for door
+On the server:
 
 ```lua
-local mrpd_locker_rooms = exports.ox_doorlock:getDoor(1)
-local mrpd_locker_rooms = exports.ox_doorlock:getDoorFromName('mrpd locker rooms')
+exports.ox_doorlock:getDoor(id)
+exports.ox_doorlock:getDoorFromName(name)
+exports.ox_doorlock:getAllDoors()
+exports.ox_doorlock:createDoor(data)
+exports.ox_doorlock:editDoor(id, data)
+exports.ox_doorlock:removeDoor(id)
+exports.ox_doorlock:setDoorState(id, state)   -- 0 unlocked, 1 locked
+exports.ox_doorlock:registerHook(event, callback, options)
+exports.ox_doorlock:removeResourceHook(id)
 ```
 
-- Set door state (0: unlocked, 1: locked)
+Server events:
 
 ```lua
-TriggerEvent('ox_doorlock:setState', mrpd_locker_rooms.id, state)
+AddEventHandler('ox_doorlock:stateChanged', function(source, doorId, locked, usedItem) end)
+AddEventHandler('ox_doorlock:loaded', function() end)
+TriggerEvent('ox_doorlock:removeByPrefix', 'ps_mloproperty12_')
 ```
 
-- Listen for event when door is toggled
+The same calls work with `exports.dps_doorlock`.
 
-```lua
-AddEventHandler('ox_doorlock:stateChanged', function(source, doorId, state, usedItem)
-    if usedItem == 'trainticket' then
-        local xPlayer = ESX.GetPlayerFromId(source)
-        xPlayer.removeInventoryItem(usedItem, 1)
-    end
-end)
-```
+## Old door files
 
-## Door Settings
+Old `nui_doorlock` config files go in the `convert` folder. At the next start their doors are
+added to the database. A fork of nui_doorlock, such as the qb one, may not convert.
 
-### General
+## What is planned
 
-- Door name
-  - Used to easily identify the door.
-- Passcode
-  - Door can be unlocked by anybody by using the code or phrase.
-- Autolock interval
-  - Door will be locked after x seconds.
-- Interact distance
-  - Door can only be used when within x metres.
-- Door rate
-  - Door movement speed for sliding/garage/automatic doors, or swinging doors when locked.
-- Locked
-  - Sets the door as locked by default.
-- Double
-  - Door is a set of two doors, controlled together.
-- Automatic
-  - Sliding/garage/automatic door.
-- Lockpick
-  - Door can be lockpicked when interacting with a targeting resource.
-- Hide UI
-  - No indicators (i.e. icon, text) will display on the door.
+- A DPS door marker in place of the stock lock picture.
+- A message that says why a door refuses you, a keypad for passcode doors, and a hand movement
+  when locking.
+- One door maker, in Studio, with door sets that can be saved and loaded. The stock editor goes.
+- Knocking, a doorbell, a door camera, doors on the phone, and keys that can be handed over.
+- Opening hours, lockdown, break-ins that leave a door broken, and alarm doors.
+- A door log.
 
-### Characters
+## Known limits
 
-- Character Id
-  - Character identifier used by a framework (i.e. player.charid, xPlayer.identifier, Player.CitizenId).
+- The door editor is the stock ox_doorlock page with a DPS style sheet over it. It is not yet
+  rebuilt in the DPS look.
+- A door that refuses you shows one short error notice. It does not say why.
+- The Roboto font files in `web/build/dps/` come without their licence file.
 
-### Groups
+## Recent changes
 
-- Group
-  - Framework dependent, referring to jobs, gangs, etc.
-- Grade
-  - The minimum grade to allow access for the group (0 to allow all).
+- **20 December 2026, 1.0.0.** First DPS build, from ox_doorlock 1.23.0. It carries its own
+  name and answers to `ox_doorlock`.
 
-### Items
+## Credit and licence
 
-- Item
-  - Name of the item.
-- Metadata type
-  - Requires metadata support (i.e. ox_inventory) to check slot.metadata.type
+ox_doorlock is by [Overextended](https://github.com/overextended). This build keeps its licence,
+GPL-3.0. See `LICENSE`.
 
-### Lockpick
-
-- Difficulty
-  - Sets the skillcheck difficulty (see [docs](https://coxdocs.dev/ox_lib/Modules/Interface/Client/skillcheck)).
-- Area size
-  - Custom difficulty area size.
-- Speed multiplier
-  - Custom difficulty idicator speed.
+The fonts are Barlow Condensed, under the SIL Open Font License (its licence is in
+`web/build/dps/BarlowCondensed-OFL.txt`), and Roboto, under the Apache License 2.0.

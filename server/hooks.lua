@@ -56,7 +56,7 @@ function registerHook(event, callback, options)
     return hookId
 end
 
-exports('registerHook', registerHook)
+Offer('registerHook', registerHook)
 
 function removeResourceHook(resource, hookId)
     for event, callbacks in pairs(eventHooks) do
@@ -70,7 +70,7 @@ function removeResourceHook(resource, hookId)
 end
 
 AddEventHandler('onResourceStop', removeResourceHook)
-exports('removeResourceHook', function(id)
+Offer('removeResourceHook', function(id)
     removeResourceHook(GetInvokingResource() or cache.resource, id)
 end)
 

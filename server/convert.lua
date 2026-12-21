@@ -31,7 +31,7 @@ MySQL.ready(function()
 
 	for i = 1, fileCount do
 		local fileName = files[i]
-		local file = LoadResourceFile('ox_doorlock', ('convert/%s.lua'):format(fileName))
+		local file = LoadResourceFile(cache.resource, ('convert/%s.lua'):format(fileName))
 
 		if file then
 			load(file)()
@@ -121,7 +121,7 @@ MySQL.ready(function()
 				print(('^3Loaded %d doors from convert/%s.lua.^0'):format(size, fileName))
 
 				if MySQL.transaction.await(queries) then
-					SaveResourceFile('ox_doorlock', ('convert/%s.lua'):format(fileName),
+					SaveResourceFile(cache.resource, ('convert/%s.lua'):format(fileName),
 						'-- This file has already been converted for ox_doorlock and should be removed.\r\ndo return end\r\n\r\n' ..
 						file, -1)
 				end

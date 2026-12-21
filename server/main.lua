@@ -6,7 +6,6 @@ end
 if not lib.checkDependency('oxmysql', '2.4.0') then return end
 if not lib.checkDependency('ox_lib', '3.30.4') then return end
 
-lib.versionCheck('overextended/ox_doorlock')
 require 'server.convert'
 
 local utils = require 'server.utils'
@@ -65,9 +64,9 @@ local function getDoor(door)
     }
 end
 
-exports('getDoor', getDoor)
+Offer('getDoor', getDoor)
 
-exports('getAllDoors', function()
+Offer('getAllDoors', function()
     local allDoors = {}
 
     for _, door in pairs(doors) do
@@ -77,7 +76,7 @@ exports('getAllDoors', function()
     return allDoors
 end)
 
-exports('getDoorFromName', function(name)
+Offer('getDoorFromName', function(name)
     for _, door in pairs(doors) do
         if door.name == name then
             return getDoor(door)
@@ -85,7 +84,7 @@ exports('getDoorFromName', function(name)
     end
 end)
 
-exports('editDoor', function(id, data)
+Offer('editDoor', function(id, data)
     local door = doors[id]
 
     if door then
@@ -160,7 +159,7 @@ local function createDoor(id, door, name)
     return door
 end
 
-exports('createDoor', function(data)
+Offer('createDoor', function(data)
     if type(data) ~= 'table' then
         error('Expected table for door data')
     end
@@ -188,7 +187,7 @@ exports('createDoor', function(data)
     return door.id
 end)
 
-exports('removeDoor', function(id)
+Offer('removeDoor', function(id)
     local door = doors[id]
 
     if not door then
@@ -353,7 +352,7 @@ local function setDoorState(id, state, lockpick)
 end
 
 RegisterNetEvent('ox_doorlock:setState', setDoorState)
-exports('setDoorState', setDoorState)
+Offer('setDoorState', setDoorState)
 
 lib.callback.register('ox_doorlock:getDoors', function()
     while not isLoaded do Wait(100) end

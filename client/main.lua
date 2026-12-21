@@ -354,5 +354,5 @@ CreateThread(function()
     end
 end)
 
-exports('useClosestDoor', useClosestDoor)
-exports('getClosestDoor', function() return ClosestDoor end)
+Offer('useClosestDoor', useClosestDoor)
+Offer('getClosestDoor', function() return ClosestDoor end)
