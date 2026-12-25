@@ -10,9 +10,9 @@ name 'dps_doorlock'
 version      '1.23.0'
 dps_version '1.1.0'
 license 'GPL-3.0-or-later'
-author 'DPS Enhanced, built on ox_doorlock by Overextended'
+author 'DPS Enhanced'
 repository 'https://github.com/DPS-Enhanced/dps_doorlock'
-description 'The DPS door lock, for FiveM for GTAV Enhanced. Built on ox_doorlock by Overextended.'
+description 'The DPS door lock, for FiveM for GTAV Enhanced.'
 
 -- Every other resource asks for this one by the name ox_doorlock.
 provide 'ox_doorlock'
